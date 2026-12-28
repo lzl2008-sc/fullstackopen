@@ -11,13 +11,11 @@ const password = process.argv[2]
 const name = process.argv[3]
 const number = process.argv[4]
 
-// Replace the password part of MONGODB_URI with the password given as argument.
-// The .env file can contain a placeholder URI like:
-// MONGODB_URI=mongodb+srv://fullstack:<password>@cluster0.xxxxx.mongodb.net/phonebook?retryWrites=true&w=majority
-const url = process.env.MONGODB_URI.replace(
-  '<password>',
-  encodeURIComponent(password)
-)
+// If MONGODB_URI still has the <password> placeholder, replace it with the
+// password given as argument. Otherwise the password already in .env is used.
+const url = process.env.MONGODB_URI.includes('<password>')
+  ? process.env.MONGODB_URI.replace('<password>', encodeURIComponent(password))
+  : process.env.MONGODB_URI
 
 mongoose.set('strictQuery', false)
 
