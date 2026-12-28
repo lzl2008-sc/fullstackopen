@@ -71,24 +71,39 @@ const App = () => {
           setNewName('')
           setNewNumber('')
         })
-        .catch(() => {
-          setPersons(persons.filter(person => person.id !== existing.id))
-          setMessage({
-            text: `Information of ${existing.name} has already been removed from server`,
-            type: 'error',
-          })
+        .catch(error => {
+          if (error.response?.status === 404) {
+            setPersons(persons.filter(person => person.id !== existing.id))
+            setMessage({
+              text: `Information of ${existing.name} has already been removed from server`,
+              type: 'error',
+            })
+          } else {
+            setMessage({
+              text: error.response?.data?.error || 'Failed to update number',
+              type: 'error',
+            })
+          }
         })
       return
     }
 
     const personObject = { name, number }
 
-    personService.create(personObject).then(returnedPerson => {
-      setPersons(persons.concat(returnedPerson))
-      setMessage({ text: `Added ${returnedPerson.name}`, type: 'success' })
-      setNewName('')
-      setNewNumber('')
-    })
+    personService
+      .create(personObject)
+      .then(returnedPerson => {
+        setPersons(persons.concat(returnedPerson))
+        setMessage({ text: `Added ${returnedPerson.name}`, type: 'success' })
+        setNewName('')
+        setNewNumber('')
+      })
+      .catch(error => {
+        setMessage({
+          text: error.response?.data?.error || 'Failed to add person',
+          type: 'error',
+        })
+      })
   }
 
   const deletePerson = (id, name) => {
